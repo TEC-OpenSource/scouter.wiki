@@ -1,6 +1,6 @@
 ## WebApp 및 Paper 실시간 조회
 
-WebApp은 Collector에 저장된 자료를 HTTP API와 WebSocket으로 제공한다. Paper는 이 데이터를 조회하는 별도의 웹 화면이다. Swagger에서 API 목록을 확인하는 작업과 Paper 화면을 설치하는 작업을 구분한다.
+WebApp은 Collector에 저장된 데이터를 HTTP API와 WebSocket으로 제공합니다. Paper는 이 데이터를 브라우저에서 조회할 수 있는 웹 화면입니다. Swagger에서 API 목록이 보이더라도 Paper를 사용하려면 별도로 설치해야 합니다.
 
 ### 1. 실행 방식 선택
 
@@ -9,15 +9,15 @@ WebApp은 Collector에 저장된 자료를 HTTP API와 WebSocket으로 제공한
 | 기동 경로 | `server/startup.sh` | `webapp/startup.sh` |
 | 설정 파일 | `server/conf/scouter.conf` | `webapp/conf/scouter.conf` |
 | Collector 접속 | 127.0.0.1과 Collector의 TCP 수신 포트 | 접속 대상 서버 주소와 계정을 지정 |
-| HTTP 포트 | 기본 6180. 아래 예시 및 `run-local.sh`는 6188 | 기본 6188 |
+| HTTP 포트 | 기본 6180(아래 예시와 `run-local.sh`에서는 6188 사용) | 기본 6188 |
 
-통합 배포본은 Telegraf 입력이 기본으로 활성화되어 있다. API를 사용하지 않아도 HTTP 수신이 필요할 수 있으므로 [Collector의 Telegraf 설정](https://github.com/TEC-OpenSource/scouter/wiki/Installation)을 확인한다.
+통합 배포본에서는 Telegraf 입력이 기본으로 켜져 있습니다. API를 사용하지 않아도 HTTP 포트가 열릴 수 있으므로 [Collector의 Telegraf 설정](https://github.com/TEC-OpenSource/scouter/wiki/Installation)을 확인하세요.
 
-같은 서버에서 두 방식을 함께 사용하는 경우 HTTP 포트가 중복되지 않도록 한다. 아래 예시는 한 가지 방식만 선택하여 실행하는 경우이다.
+아래에서는 내장 WebApp과 별도 WebApp 중 하나를 선택해 실행하는 방법을 설명합니다. 두 방식을 같은 서버에서 함께 사용한다면 서로 다른 HTTP 포트를 지정하세요.
 
 ### 2. 내장 WebApp 설정
 
-[Collector 설정](https://github.com/TEC-OpenSource/scouter/wiki/Installation)에서 `net_http_server_enabled`를 true로 변경하고 아래 내용을 반영한 후 재기동한다. 로컬에서 API 목록을 확인하는 예시이다.
+로컬에서 API 목록을 확인하려면 [Collector 설정](https://github.com/TEC-OpenSource/scouter/wiki/Installation)에서 `net_http_server_enabled`를 true로 변경합니다. 아래 설정을 반영한 뒤 Collector를 재기동하세요.
 
 ```properties
 net_http_server_enabled=true
@@ -33,11 +33,13 @@ net_http_api_auth_session_enabled=true
 curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:6188/swagger/
 ```
 
-HTTP 200 응답을 확인한다. 이후 API별 인증과 데이터 조회 여부를 확인한다. 위 설정의 IP 목록은 API 접근 조건이다. HTTP 포트 전체의 수신 인터페이스를 제한하지 않으므로 외부 접속 범위는 별도로 관리한다. Swagger를 사용하지 않는 환경에서는 `net_http_api_swagger_enabled=false`로 지정한다.
+HTTP 200 응답이 오면 각 API의 인증과 데이터 조회가 정상적으로 동작하는지 확인합니다.
+
+위 설정의 허용 IP 목록은 API 접근에만 적용됩니다. HTTP 서버가 요청을 받는 네트워크 인터페이스는 제한하지 않으므로 외부 접속 범위를 별도로 관리하세요. Swagger를 사용하지 않는다면 `net_http_api_swagger_enabled=false`로 지정합니다.
 
 ### 3. 별도 WebApp 설정
 
-`webapp/conf/scouter.conf`에 아래 항목을 지정한다. `COLLECTOR_IP`, `USER_ID`, `PASSWORD`는 접속 대상에 맞게 변경하고 설정 파일의 읽기 권한을 제한한다. 사용자 정보가 포함된 파일은 저장소에 등록하지 않는다.
+`webapp/conf/scouter.conf`에 아래 내용을 입력합니다. `COLLECTOR_IP`, `USER_ID`, `PASSWORD`는 실제 접속할 Collector의 주소와 계정 정보로 바꿔 주세요. 계정 정보가 들어 있는 설정 파일은 읽기 권한을 제한하고 저장소에 등록하지 마세요.
 
 ```properties
 net_collector_ip_port_id_pws=COLLECTOR_IP:6100:USER_ID:PASSWORD
@@ -54,16 +56,16 @@ cd "$SCOUTER_HOME/webapp"
 tail -n 100 nohup.out
 ```
 
-Collector 접속 및 로그인 결과를 확인한다. 다른 서버에서 접속할 때는 허용 IP를 실제 접속 환경에 맞게 구성한다. 종료 시 해당 `webapp` 디렉터리에서 `bash ./stop.sh`를 실행한다.
+로그에서 Collector에 정상적으로 접속하고 로그인했는지 확인합니다. 다른 서버에서 접속하려면 접속 환경에 맞게 허용 IP를 변경하세요. WebApp을 종료하려면 해당 `webapp` 디렉터리에서 `bash ./stop.sh`를 실행합니다.
 
 ### 4. Paper 실시간 구독
 
-1. Paper에서 접속할 WebApp과 조회할 서버, 객체 및 성능 지표를 선택한다.
-2. WebSocket 연결 후 `/scouter/v1/ws/paper/realTime`으로 구독 조건을 전송한다.
-3. WebApp은 서버별로 조건을 통합하여 5초마다 XLog, 방문자 수, 실행 중인 서비스 및 카운터를 조회한다.
-4. 서버별 조회 결과에서 세션별 구독 조건에 해당하는 자료를 전송한다. 연결을 종료하면 해당 세션의 구독 정보를 제거한다.
+1. Paper에서 접속할 WebApp과 조회할 서버, 객체, 성능 지표를 선택합니다.
+2. Paper는 WebSocket에 연결한 뒤 `/scouter/v1/ws/paper/realTime`으로 구독 조건을 전송합니다.
+3. WebApp은 구독 조건을 서버별로 모아 5초마다 XLog, 방문자 수, 실행 중인 서비스와 카운터를 조회합니다.
+4. WebApp은 조회 결과 중 각 세션에서 구독한 데이터만 전송합니다. 연결이 끊기면 해당 세션의 구독 정보를 삭제합니다.
 
-아래는 [ClientParams](https://github.com/TEC-OpenSource/scouter/blob/dacce601f7d394ca75688b8b948a9991ec61a916/scouter.webapp/src/main/java/scouterx/webapp/layer/websock/dto/ClientParams.java)를 기준으로 작성한 메시지 예시이다. 서버 ID, 객체 해시, 객체 유형 및 카운터명은 조회할 대상의 실제 값으로 변경한다.
+아래는 [ClientParams](https://github.com/TEC-OpenSource/scouter/blob/dacce601f7d394ca75688b8b948a9991ec61a916/scouter.webapp/src/main/java/scouterx/webapp/layer/websock/dto/ClientParams.java)를 기준으로 작성한 구독 메시지 예시입니다. 서버 ID, 객체 해시, 객체 유형, 카운터명은 조회하려는 대상에 맞게 변경하세요.
 
 ```json
 {
@@ -77,12 +79,14 @@ Collector 접속 및 로그인 결과를 확인한다. 다른 서버에서 접�
 }
 ```
 
-구독 조건을 변경하면 해당 세션의 설정을 교체한다. 변경할 항목만 보내면 기존 조건이 누락될 수 있으므로 전체 조건을 전송한다. 브라우저 개발자 도구에서 WebSocket 연결 상태 및 `MESSAGE`, `XLOG`, `VISITOR`, `ACTIVE_SERVICE_객체유형`, `COUNTER` 메시지를 확인한다. 연결 안내만 수신되는 경우 구독 조건과 Collector의 실제 데이터를 대조한다.
+새 메시지를 보내면 해당 세션의 구독 조건 전체가 바뀝니다. 기존 조건을 유지하려면 변경할 항목과 함께 계속 사용할 조건도 모두 전송하세요.
+
+브라우저 개발자 도구에서 WebSocket 연결 상태와 `MESSAGE`, `XLOG`, `VISITOR`, `ACTIVE_SERVICE_객체유형`, `COUNTER` 메시지를 확인합니다. 연결 안내만 표시된다면 구독 조건이 Collector에 수집된 데이터와 일치하는지 확인하세요.
 
 ### 5. 운영 화면 및 계정 관리
 
-- 과거 지표 조회 시 조회 시작일의 객체명을 우선 적용한다. 이력이 없으면 현재 Agent명, 객체 해시 순으로 표시한다.
-- 전체 서버의 Agent 조회에 실패한 경우 직전 목록을 유지한다. 목록에 표시되더라도 마지막 지표 수집 시각을 함께 확인한다.
-- 계정에 휴대전화 번호 항목을 추가하고 계정 및 그룹 삭제 내역을 파일과 메모리에 반영하였다. 그룹 정책 저장 성공 시 실패를 반환하던 오류를 수정하였다.
+- 과거 지표를 조회하면 조회 시작일에 사용하던 객체명이 표시됩니다. 당시 기록이 없으면 현재 Agent명을 표시하고, Agent명도 없으면 객체 해시를 표시합니다.
+- 전체 서버에서 Agent 목록을 가져오지 못하면 직전 목록을 유지합니다. 목록에 Agent가 보이더라도 마지막으로 지표를 수집한 시각을 함께 확인하세요.
+- 계정 정보에 휴대전화 번호를 등록할 수 있습니다. 계정이나 그룹을 삭제하면 파일과 메모리에 모두 반영됩니다. 그룹 정책을 정상적으로 저장했는데도 실패로 표시되던 오류도 수정했습니다.
 
 [Web API 문서](https://github.com/TEC-OpenSource/scouter/blob/dacce601f7d394ca75688b8b948a9991ec61a916/scouter.document/tech/Web-API-Guide_kr.md) · [PaperGlobalWebSocket.java](https://github.com/TEC-OpenSource/scouter/blob/dacce601f7d394ca75688b8b948a9991ec61a916/scouter.webapp/src/main/java/scouterx/webapp/layer/websock/PaperGlobalWebSocket.java) · [운영 및 장애 확인](https://github.com/TEC-OpenSource/scouter/wiki/Troubleshooting)
