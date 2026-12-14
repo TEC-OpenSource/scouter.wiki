@@ -47,7 +47,13 @@ net_http_server_enabled=false
 - 같은 서버에서만 수집할 경우 위 설정을 사용한다.
 - 다른 서버에서 접속할 경우 TCP 및 UDP 수신 IP를 Collector의 통신용 IP로 변경한다. Agent의 `net_collector_ip`에도 동일한 주소를 입력한다. 내장 WebApp은 127.0.0.1로 접속한다. TCP 수신 IP를 특정 외부 인터페이스로 한정하면 내장 WebApp의 접속이 실패할 수 있다. 이 경우 별도 WebApp을 사용하거나 루프백과 통신용 IP 모두에서 수신하도록 구성하고 접속 가능한 출발지를 제한한다.
 - 수집 데이터와 로그의 상대 경로는 기동 디렉터리를 기준으로 한다. 별도 디스크 사용 시 절대 경로와 실행 계정의 쓰기 권한을 확인한다.
-- 웹 조회가 필요한 경우 [WebApp 설정](https://github.com/TEC-OpenSource/scouter/wiki/WebApp)을 추가한다. 위 예시에서는 HTTP 포트를 열지 않는다.
+- 웹 조회가 필요한 경우 [WebApp 설정](https://github.com/TEC-OpenSource/scouter/wiki/WebApp)을 추가한다. HTTP 수신이 필요하지 않으면 아래 Telegraf 설정까지 확인한다.
+
+**Telegraf를 사용하지 않는 경우**
+
+통합 배포본의 `server/conf/scouter-telegraf.xml`에는 Telegraf 입력이 활성화되어 있다. [Collector 설정 처리](https://github.com/TEC-OpenSource/scouter/blob/dacce601f7d394ca75688b8b948a9991ec61a916/scouter.server/src/main/java/scouter/server/Configure.java#L1088-L1091) 과정에서 HTTP 서버를 활성화하므로 `net_http_server_enabled=false`만 지정해도 기본 HTTP 6180 포트가 열릴 수 있다.
+
+Telegraf와 HTTP를 모두 사용하지 않는 경우 `scouter-telegraf.xml`에서 `<TelegrafConfig>` 바로 아래의 `<enabled>true</enabled>`를 `<enabled>false</enabled>`로 변경한다. 개별 측정 항목의 설정은 유지한다. 재기동 후 TCP 6100은 수신하고 HTTP 6180은 수신하지 않는지 확인한다. Telegraf를 사용하는 경우 해당 설정을 유지하고 HTTP 접근 범위와 포트 중복 여부를 확인한다.
 
 ### 4. 기동 및 확인
 
@@ -62,7 +68,7 @@ ls -lt logs
 [startup.sh](https://github.com/TEC-OpenSource/scouter/blob/dacce601f7d394ca75688b8b948a9991ec61a916/scouter.server.boot/assembly/scripts/startup.sh)는 `./lib`에서 라이브러리를 읽고 기본 최대 Heap을 1 GiB로 지정한다. 기동 직후 프로세스가 종료되지 않았는지 확인하고, Linux에서 다음 명령으로 TCP와 UDP 수신 상태를 각각 확인한다.
 
 ```bash
-ss -lnt | grep ':6100'
+ss -lnt | grep -E ':(6100|6180|6188)\b'
 ss -lnu | grep ':6100'
 ```
 
